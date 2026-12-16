@@ -22,6 +22,8 @@ The Android renderer follows [Jesse C. Hale’s original browser implementation]
 
 [SpruceWallpaper](app/src/main/java/com/dave/asciispruce/SpruceWallpaper.java) keeps the preview and each active display independent. It reframes the scene when the display changes and stops scheduling animation frames while hidden. The app works offline and requests no permissions.
 
+In 1.0.1, a visible wallpaper retries automatically if the drawing surface becomes unavailable during a display change. Retries start after 125 ms and back off to once every four seconds. Hiding the wallpaper or removing its surface cancels pending retries. When Android requests a redraw, the service waits up to one second for a frame so a slow graphics driver cannot hold up the preview indefinitely.
+
 ## Build
 
 Use JDK 17, Android SDK Platform 36 and Build Tools 36.0.0. Set `ANDROID_HOME` to the SDK directory. The project includes the Gradle wrapper. The app requires Android 10 or later, live wallpaper support and OpenGL ES 3.0.

@@ -58,7 +58,9 @@ public final class SpruceWallpaper extends WallpaperService {
         }
 
         @Override public void onSurfaceRedrawNeeded(SurfaceHolder holder) {
-            worker.post(() -> loop.requestFrame());
+            // Android may reveal the new surface as soon as this callback returns.
+            long requestedNanos = System.nanoTime();
+            runSurfaceTask("redraw", () -> loop.redraw(requestedNanos));
         }
 
         @Override public void onVisibilityChanged(boolean visible) {
@@ -67,17 +69,25 @@ public final class SpruceWallpaper extends WallpaperService {
 
         @Override public void onSurfaceDestroyed(SurfaceHolder holder) {
             // Release EGL on its owning thread before Android reuses the Surface.
-            CountDownLatch stopped = new CountDownLatch(1);
-            worker.post(() -> {
-                loop.detach();
-                stopped.countDown();
-            });
+            runSurfaceTask("release", () -> loop.detach());
+            super.onSurfaceDestroyed(holder);
+        }
+
+        private void runSurfaceTask(String name, Runnable task) {
+            CountDownLatch done = new CountDownLatch(1);
+            if (!worker.post(() -> {
+                try {
+                    task.run();
+                } finally {
+                    done.countDown();
+                }
+            })) return;
+            // A stalled graphics driver must never block the service indefinitely.
             try {
-                if (!stopped.await(1, TimeUnit.SECONDS)) Log.w(TAG, "Surface release delayed");
+                if (!done.await(1, TimeUnit.SECONDS)) Log.w(TAG, "Surface " + name + " delayed");
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
-            super.onSurfaceDestroyed(holder);
         }
 
         @Override public void onDestroy() {
@@ -140,14 +150,15 @@ public final class SpruceWallpaper extends WallpaperService {
 
     /** All rendering, animation time and EGL calls are confined to this handler. */
     private static final class RenderLoop implements Runnable {
+        private static final int FIRST_RETRY_MS = 125, MAX_RETRY_MS = 4000;
         final Scene scene = new Scene();
         private final Handler handler;
         private final PowerManager power;
         private final GlWindow window = new GlWindow();
         private Surface surface;
         private boolean visible;
-        private long previous, nextPowerCheck;
-        private int interval = 33, failures;
+        private long previous, nextPowerCheck, lastPresentNanos;
+        private int interval = 33, retryMs = FIRST_RETRY_MS;
 
         RenderLoop(Handler handler, PowerManager power) {
             this.handler = handler;
@@ -158,7 +169,7 @@ public final class SpruceWallpaper extends WallpaperService {
             detach();
             if (w <= 0 || h <= 0) return;
             surface = s;
-            failures = 0;
+            retryMs = FIRST_RETRY_MS;
             scene.resize(w, h);
             requestFrame();
         }
@@ -168,6 +179,7 @@ public final class SpruceWallpaper extends WallpaperService {
             window.close();
             surface = null;
             previous = 0;
+            lastPresentNanos = 0;
             scene.release();
         }
 
@@ -176,7 +188,7 @@ public final class SpruceWallpaper extends WallpaperService {
             previous = 0;
             nextPowerCheck = 0;
             if (visible) {
-                failures = 0;
+                retryMs = FIRST_RETRY_MS;
                 requestFrame();
             } else {
                 handler.removeCallbacks(this);
@@ -189,8 +201,30 @@ public final class SpruceWallpaper extends WallpaperService {
             if (surface != null) handler.post(this);
         }
 
+        void redraw(long requestedNanos) {
+            // An in-flight frame may already have satisfied this request.
+            if (lastPresentNanos != 0 && lastPresentNanos >= requestedNanos) return;
+            handler.removeCallbacks(this);
+            run();
+        }
+
+        private void retrySurface() {
+            window.close();
+            previous = 0;
+            // A surface can recover without another Android callback. Keep one
+            // retry pending while visible. Hide and detach cancel it like a frame.
+            if (visible && surface != null) {
+                handler.postDelayed(this, retryMs);
+                retryMs = Math.min(MAX_RETRY_MS, retryMs * 2);
+            }
+        }
+
         @Override public void run() {
-            if (surface == null || !surface.isValid()) return;
+            if (surface == null) return;
+            if (!surface.isValid()) {
+                retrySurface();
+                return;
+            }
             long start = SystemClock.uptimeMillis();
             try {
                 if (!window.ready()) window.open(surface);
@@ -199,13 +233,12 @@ public final class SpruceWallpaper extends WallpaperService {
                 previous = now;
                 scene.draw(window.sprites, dt);
                 window.present();
-                failures = 0;
+                lastPresentNanos = System.nanoTime();
+                retryMs = FIRST_RETRY_MS;
             } catch (IllegalStateException | IllegalArgumentException e) {
                 // Fold and launcher transitions can invalidate an in-flight swap.
-                Log.w(TAG, "Recreating wallpaper surface", e);
-                window.close();
-                previous = 0;
-                if (visible && ++failures <= 3) handler.postDelayed(this, 250);
+                if (retryMs == FIRST_RETRY_MS) Log.w(TAG, "Recreating wallpaper surface", e);
+                retrySurface();
                 return;
             }
             if (visible) {
