@@ -1,0 +1,10 @@
+ASCII Spruce for Android
+
+Original project: HaleHound™ — 3D ASCII Christmas Tree
+Original designer and developer: Jesse C. Hale (JesseCHale)
+https://github.com/JesseCHale/HaleHound-ASCII-Tree
+Source revision dad018a92e1cee3635d4f218f1364330cf6a5a8c, index.html
+
+The original source is used under the MIT License. See LICENSE.txt.
+HaleHound™ and its branding belong to Jesse C. Hale. This independent
+Android adaptation is not affiliated with or endorsed by the designer.

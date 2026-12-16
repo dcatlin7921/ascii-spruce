@@ -1,0 +1,10 @@
+<!--
+    Original design and source by Jesse C. Hale (JesseCHale), MIT License.
+    https://github.com/JesseCHale/HaleHound-ASCII-Tree
+-->
+<resources>
+    <string name="app_name">ASCII Spruce</string>
+    <string name="description">A rotating Christmas tree made of glowing characters. Tap for a light wave, drag to spin, or double-tap to watch it grow.</string>
+    <string name="choose_manually">Choose ASCII Spruce from Live wallpapers in your wallpaper settings.</string>
+    <color name="midnight">#041419</color>
+</resources>

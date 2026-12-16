@@ -1,0 +1,8 @@
+<!--
+    Original design and source by Jesse C. Hale (JesseCHale), MIT License.
+    https://github.com/JesseCHale/HaleHound-ASCII-Tree
+-->
+<wallpaper xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/description"
+    android:thumbnail="@drawable/spruce_preview"
+    android:supportsMultipleDisplays="true" />

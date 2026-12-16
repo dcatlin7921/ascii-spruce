@@ -1,0 +1,9 @@
+<!--
+    Original design and source by Jesse C. Hale (JesseCHale), MIT License.
+    https://github.com/JesseCHale/HaleHound-ASCII-Tree
+-->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/midnight" />
+    <foreground android:drawable="@drawable/tree" />
+    <monochrome android:drawable="@drawable/tree" />
+</adaptive-icon>
