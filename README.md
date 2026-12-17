@@ -71,8 +71,12 @@ This creates `app/build/outputs/apk/release/app-release-unsigned.apk`. To distri
 
 </details>
 
-## Original work and license
+## License and credits
 
-Copyright © 2026 Jesse C. Hale (HaleHound™). The original source is available under the [MIT License](LICENSE). The APK includes the [original copyright and license](app/src/main/assets/LICENSE.txt) and [designer credit](app/src/main/assets/CREDITS.txt).
+ASCII Spruce for Android, including the Android adaptation by [dcatlin7921](https://github.com/dcatlin7921), is released under the [MIT License](LICENSE). Keep the copyright and permission notice with copies or substantial portions of the software.
+
+Jesse C. Hale (HaleHound™) designed and developed the [original 3D ASCII Christmas Tree](https://github.com/JesseCHale/HaleHound-ASCII-Tree/tree/dad018a92e1cee3635d4f218f1364330cf6a5a8c), copyright © 2026 Jesse C. Hale. The APK includes his [original MIT license](app/src/main/assets/LICENSE.txt) and [credits](app/src/main/assets/CREDITS.txt).
+
+The Gradle wrapper used to build the app carries its own [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). The wrapper JAR contains that license in `META-INF/LICENSE`.
 
 The HaleHound™ name and branding belong to Jesse C. Hale. See the [original trademark notice](https://github.com/JesseCHale/HaleHound-ASCII-Tree/blob/dad018a92e1cee3635d4f218f1364330cf6a5a8c/TRADEMARK.md). ASCII Spruce is an independent Android adaptation.
